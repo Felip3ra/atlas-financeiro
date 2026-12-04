@@ -1,0 +1,41 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__mark" aria-hidden="true">A</span>
+      <div>
+        <strong>Atlas</strong>
+        <small>Finanças pessoais</small>
+      </div>
+    </div>
+
+    <nav class="menu" aria-label="Navegação principal">
+      @for (item of menu; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.exact }"
+          [attr.aria-label]="item.label"
+        >
+          <app-icon [name]="item.icon" [size]="18"></app-icon>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <button
+      type="button"
+      class="theme-toggle"
+      (click)="toggleTheme()"
+      [attr.aria-label]="isDark() ? 'Usar tema claro' : 'Usar tema escuro'"
+    >
+      <app-icon [name]="isDark() ? 'sun' : 'moon'" [size]="16"></app-icon>
+      <span>{{ isDark() ? 'Tema claro' : 'Tema escuro' }}</span>
+    </button>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+</div>
+<app-toast></app-toast>
+<app-dialog></app-dialog>

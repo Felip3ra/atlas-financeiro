@@ -1,0 +1,51 @@
+<section class="page">
+  <header class="page__header">
+    <div>
+      <span class="eyebrow">Patrimônio</span>
+      <h2>Investimentos</h2>
+      <p>CDBs, cofrinhos com meta e reservas em dólar — tudo somado no patrimônio total.</p>
+    </div>
+    <dl class="summary">
+      <div>
+        <dt>CDI (a.a.)</dt>
+        <dd>
+          <button type="button" class="cdi-button" [class.cdi-button--missing]="finance.cdiRate() === null" (click)="editCdiRate()">
+            {{ finance.cdiRate() !== null ? (finance.cdiRate()! / 100 | percent: '1.2-2') : 'Informar' }}
+            <app-icon name="edit" [size]="13"></app-icon>
+          </button>
+        </dd>
+      </div>
+      <div>
+        <dt>Total aplicado</dt>
+        <dd>{{ totalInvested() | currency }}</dd>
+      </div>
+      <div>
+        <dt>Valor atual (estimado)</dt>
+        <dd>{{ totalCurrent() | currency }}</dd>
+      </div>
+      <div>
+        <dt>Resultado</dt>
+        <dd [class.positive]="totalCurrent() - totalInvested() > 0" [class.negative]="totalCurrent() - totalInvested() < 0">
+          {{ totalCurrent() - totalInvested() | currency }}
+        </dd>
+      </div>
+    </dl>
+  </header>
+
+  @if (finance.error(); as error) {
+    <p class="status status--error">{{ error }}</p>
+  }
+
+  @if (finance.cdiRate() === null && hasCdiInvestments()) {
+    <p class="status">
+      Para calcular o rendimento dos investimentos atrelados ao CDI, informe a taxa CDI atual.
+      <button type="button" class="btn btn--sm btn--primary" (click)="editCdiRate()">Informar CDI</button>
+    </p>
+  }
+
+  <section class="layout">
+    <app-investment-form [saving]="finance.saving()" (saveInvestment)="saveInvestment($event)"></app-investment-form>
+
+    <app-investment-cards [investments]="finance.investmentCards()" [showActions]="true"></app-investment-cards>
+  </section>
+</section>

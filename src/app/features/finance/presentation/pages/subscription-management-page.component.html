@@ -1,0 +1,106 @@
+<section class="page">
+  <header class="page__header">
+    <div>
+      <span class="eyebrow">Recorrentes</span>
+      <h2>Assinaturas</h2>
+      <p>Cobranças mensais entram automaticamente no resumo do mês e na projeção de saldo.</p>
+    </div>
+  </header>
+
+  @if (finance.error(); as error) {
+    <p class="status status--error">{{ error }}</p>
+  }
+
+  <section class="layout">
+    <article class="panel">
+      <app-subscription-form
+        [subscription]="editingSubscription()"
+        [saving]="finance.saving()"
+        [resetToken]="formResetToken()"
+        (createSubscription)="createSubscription($event)"
+        (updateSubscription)="updateSubscription($event)"
+        (cancelEdit)="stopEditing()">
+      </app-subscription-form>
+    </article>
+
+    <article class="panel stats">
+      <div>
+        <span class="stat-label">Custo mensal</span>
+        <strong class="stat-value">{{ finance.monthlyRecurringCost() | currency }}</strong>
+      </div>
+      <div>
+        <span class="stat-label">Custo anual estimado</span>
+        <strong class="stat-value stat-value--sm">{{ yearlyCost() | currency }}</strong>
+      </div>
+      <div class="stat-meta">
+        <span><strong>{{ finance.activeSubscriptions().length }}</strong> ativa(s)</span>
+        <span><strong>{{ cancelledSubscriptions().length }}</strong> cancelada(s)</span>
+      </div>
+    </article>
+  </section>
+
+  <section class="panel">
+    <header class="panel__header">
+      <div>
+        <h3>Todas as assinaturas</h3>
+        <p>Ativas primeiro, ordenadas pelo dia de vencimento.</p>
+      </div>
+    </header>
+
+    <div class="table-wrapper">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Serviço</th>
+            <th>Vencimento</th>
+            <th>Desde</th>
+            <th>Status</th>
+            <th class="align-right">Valor</th>
+            <th class="align-right"><span class="sr-only">Ações</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (subscription of finance.subscriptions(); track subscription.id) {
+            <tr [class.row--muted]="subscription.status === 'CANCELADO'" [class.row--editing]="editingSubscription()?.id === subscription.id">
+              <td>
+                <strong>{{ subscription.name }}</strong>
+                <small class="sub">{{ subscription.category }}</small>
+              </td>
+              <td>Dia {{ subscription.dueDay }}</td>
+              <td>{{ subscription.startDate | date: 'dd/MM/yyyy' }}</td>
+              <td>
+                @if (subscription.status === 'ATIVO') {
+                  <span class="badge badge--success">Ativa</span>
+                } @else {
+                  <span class="badge" [title]="'Cancelada em ' + (subscription.cancellationDate | date: 'dd/MM/yyyy')">
+                    Cancelada {{ subscription.cancellationDate | date: 'dd/MM/yy' }}
+                  </span>
+                }
+              </td>
+              <td class="align-right amount">{{ subscription.amount | currency }}</td>
+              <td class="align-right">
+                <div class="actions">
+                  <button type="button" class="icon-btn" title="Editar" aria-label="Editar" (click)="startEditing(subscription)">
+                    <app-icon name="edit" [size]="16"></app-icon>
+                  </button>
+                  @if (subscription.status === 'ATIVO') {
+                    <button type="button" class="icon-btn icon-btn--danger" title="Cancelar assinatura" aria-label="Cancelar assinatura" (click)="cancel(subscription)">
+                      <app-icon name="x" [size]="16"></app-icon>
+                    </button>
+                  }
+                  <button type="button" class="icon-btn icon-btn--danger" title="Excluir" aria-label="Excluir" (click)="remove(subscription)">
+                    <app-icon name="trash" [size]="16"></app-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="empty">Nenhuma assinatura cadastrada ainda.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

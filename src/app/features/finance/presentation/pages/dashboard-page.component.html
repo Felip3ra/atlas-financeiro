@@ -1,0 +1,142 @@
+<section class="page">
+  <header class="page__header">
+    <div>
+      <span class="eyebrow">{{ monthLabel() }}</span>
+      <h2>Visão geral</h2>
+    </div>
+    <div class="page__actions">
+      <a class="btn btn--primary" routerLink="/transactions/new">
+        <app-icon name="plus" [size]="16"></app-icon>
+        Novo lançamento
+      </a>
+    </div>
+  </header>
+
+  @if (finance.error(); as error) {
+    <p class="status status--error">{{ error }}</p>
+  }
+
+  <section class="top-grid">
+    <article class="hero">
+      <span class="hero__label">Patrimônio total</span>
+      <strong class="hero__value">{{ finance.totalNetWorth() | currency }}</strong>
+      <dl class="hero__split">
+        <div>
+          <dt>Em conta</dt>
+          <dd>{{ finance.summary().currentBalance | currency }}</dd>
+        </div>
+        <div>
+          <dt>Investimentos</dt>
+          <dd>{{ finance.totalInvestmentBalance() | currency }}</dd>
+        </div>
+        <div>
+          <dt>Cofrinhos</dt>
+          <dd>{{ finance.totalSavingsBalance() | currency }}</dd>
+        </div>
+      </dl>
+    </article>
+
+    <app-summary-cards
+      [summary]="finance.summary()"
+      (editOpeningBalance)="editOpeningBalance()">
+    </app-summary-cards>
+  </section>
+
+  <section class="main-grid">
+    <article class="panel chart-panel">
+      <header class="panel__header">
+        <div>
+          <h3>Projeção de saldo em conta</h3>
+          <p>Próximos 6 meses, com parcelas pendentes, assinaturas e lançamentos recorrentes.</p>
+        </div>
+        @if (projectionEnd(); as end) {
+          <div class="chart-end">
+            <span>{{ end.monthLabel }}</span>
+            <strong [class.negative]="end.saldo < 0">{{ end.saldo | currency }}</strong>
+          </div>
+        }
+      </header>
+      @if (!finance.hasIncome()) {
+        <p class="status chart-hint">
+          Nenhuma receita cadastrada: a projeção só considera saídas.
+          <a class="link" routerLink="/transactions/new">Cadastrar salário</a> (marque "Repetir todo mês").
+        </p>
+      }
+      <div class="chart-box">
+        <canvas #chartCanvas aria-label="Gráfico da projeção de saldo" role="img"></canvas>
+      </div>
+    </article>
+
+    <article class="panel">
+      <header class="panel__header">
+        <div>
+          <h3>A pagar e receber</h3>
+          <p>Pendentes do mês selecionado</p>
+        </div>
+        <a class="link" routerLink="/transactions">Ver todos</a>
+      </header>
+
+      @if (finance.loading()) {
+        <p class="status">Carregando...</p>
+      } @else {
+        <ul class="upcoming">
+          @for (item of upcomingInstallments(); track item.installmentId) {
+            <li>
+              <div>
+                <strong>{{ item.description }}</strong>
+                <small>
+                  {{ item.dueDate | date: 'dd/MM' }}
+                  @if (item.totalInstallments > 1) {
+                    · {{ item.installmentNumber }}/{{ item.totalInstallments }}
+                  }
+                </small>
+              </div>
+              <span class="amount" [class.positive]="item.transactionType === 'income'">
+                {{ item.transactionType === 'income' ? '+' : '−' }}{{ item.amount | currency }}
+              </span>
+            </li>
+          } @empty {
+            <li class="upcoming__empty">Nada pendente neste mês. 🎉</li>
+          }
+        </ul>
+      }
+    </article>
+  </section>
+
+  <section class="panel">
+    <header class="panel__header">
+      <div>
+        <h3>Investimentos</h3>
+        <p>Cofrinhos mostram o progresso da meta; CDB e dólar mostram o resultado.</p>
+      </div>
+      <a class="link" routerLink="/investments">Gerenciar</a>
+    </header>
+    <app-investment-cards [investments]="finance.investmentCards()"></app-investment-cards>
+  </section>
+
+  <section class="panel">
+    <header class="panel__header">
+      <div>
+        <h3>Assinaturas ativas</h3>
+        <p>{{ finance.activeSubscriptions().length }} serviço(s) · entram todo mês na projeção</p>
+      </div>
+      <strong class="recurring-total">{{ finance.monthlyRecurringCost() | currency }}<small>/mês</small></strong>
+    </header>
+
+    @if (finance.activeSubscriptions().length) {
+      <div class="recurring-grid">
+        @for (subscription of finance.activeSubscriptions(); track subscription.id) {
+          <article class="recurring-card">
+            <div>
+              <strong>{{ subscription.name }}</strong>
+              <small>{{ subscription.category }} · dia {{ subscription.dueDay }}</small>
+            </div>
+            <span>{{ subscription.amount | currency }}</span>
+          </article>
+        }
+      </div>
+    } @else {
+      <p class="status">Nenhuma assinatura ativa. <a class="link" routerLink="/subscriptions">Cadastrar</a></p>
+    }
+  </section>
+</section>

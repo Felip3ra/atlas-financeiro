@@ -1,0 +1,42 @@
+<section class="summary-grid">
+  <article class="stat">
+    <span class="stat__label">
+      <span class="stat__icon stat__icon--income"><app-icon name="arrowUp" [size]="14"></app-icon></span>
+      Receitas do mês
+    </span>
+    <strong class="stat__value">{{ summary.income | currency }}</strong>
+  </article>
+
+  <article class="stat">
+    <span class="stat__label">
+      <span class="stat__icon stat__icon--expense"><app-icon name="arrowDown" [size]="14"></app-icon></span>
+      Despesas do mês
+    </span>
+    <strong class="stat__value">{{ summary.expense | currency }}</strong>
+  </article>
+
+  <article class="stat">
+    <span class="stat__label">Resultado do mês</span>
+    <strong class="stat__value" [class.positive]="summary.balance > 0" [class.negative]="summary.balance < 0">
+      {{ summary.balance | currency }}
+    </strong>
+    <small class="stat__hint">{{ summary.transactions }} movimentação(ões)</small>
+  </article>
+
+  <article class="stat">
+    <span class="stat__label">
+      Saldo em conta
+      <button
+        type="button"
+        class="icon-btn stat__edit"
+        title="Ajustar com o saldo do banco"
+        aria-label="Ajustar com o saldo do banco"
+        (click)="editOpeningBalance.emit()"
+      >
+        <app-icon name="edit" [size]="14"></app-icon>
+      </button>
+    </span>
+    <strong class="stat__value" [class.negative]="summary.currentBalance < 0">{{ summary.currentBalance | currency }}</strong>
+    <small class="stat__hint">Diferente do banco? Clique no lápis e ajuste.</small>
+  </article>
+</section>

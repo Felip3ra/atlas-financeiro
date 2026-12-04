@@ -1,0 +1,15 @@
+<section class="page page--narrow">
+  <header class="page__header">
+    <div>
+      <span class="eyebrow">Lançamentos</span>
+      <h2>Novo lançamento</h2>
+      <p>Registre uma receita ou despesa à vista, ou uma compra parcelada.</p>
+    </div>
+  </header>
+
+  <app-transaction-form
+    mode="create"
+    [saving]="finance.saving()"
+    (createTransaction)="submit($event)">
+  </app-transaction-form>
+</section>

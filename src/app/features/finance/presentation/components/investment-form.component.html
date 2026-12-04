@@ -1,0 +1,90 @@
+<form class="panel form" [formGroup]="form" (ngSubmit)="submit()">
+  <header class="panel__header">
+    <div>
+      <h3>Novo investimento</h3>
+      <p>{{ validationHint() }}</p>
+    </div>
+  </header>
+
+  <div class="type-picker" role="radiogroup" aria-label="Tipo de investimento">
+    <label class="type-option" [class.active]="selectedType() === 'CDB'">
+      <input type="radio" formControlName="investmentType" value="CDB" />
+      <app-icon name="trending" [size]="18"></app-icon>
+      <span>CDB</span>
+    </label>
+    <label class="type-option" [class.active]="selectedType() === 'COFRINHO'">
+      <input type="radio" formControlName="investmentType" value="COFRINHO" />
+      <app-icon name="piggy" [size]="18"></app-icon>
+      <span>Cofrinho</span>
+    </label>
+    <label class="type-option" [class.active]="selectedType() === 'MOEDA_ESTRANGEIRA'">
+      <input type="radio" formControlName="investmentType" value="MOEDA_ESTRANGEIRA" />
+      <app-icon name="dollar" [size]="18"></app-icon>
+      <span>Dólar</span>
+    </label>
+  </div>
+
+  <div class="fields">
+    <label class="field fields__wide">
+      <span>Nome</span>
+      <input
+        type="text"
+        formControlName="name"
+        [placeholder]="selectedType() === 'COFRINHO' ? 'Ex.: Viagem, Reserva de emergência' : selectedType() === 'CDB' ? 'Ex.: CDB Banco Azul' : 'Ex.: Reserva em dólar'"
+      />
+    </label>
+
+    <label class="field">
+      <span>Data da aplicação</span>
+      <input type="date" formControlName="applicationDate" />
+    </label>
+
+    @if (showCdbFields()) {
+      <label class="field">
+        <span>Valor aplicado (R$)</span>
+        <input type="text" inputmode="decimal" formControlName="investedAmount" placeholder="15000,00" />
+      </label>
+      <label class="field">
+        <span>Vencimento</span>
+        <input type="date" formControlName="maturityDate" />
+      </label>
+      <label class="field">
+        <span>% do CDI</span>
+        <input type="text" inputmode="decimal" formControlName="cdiPercentage" placeholder="110" />
+      </label>
+    }
+
+    @if (showPiggyBankFields()) {
+      <label class="field">
+        <span>Já guardado (R$)</span>
+        <input type="text" inputmode="decimal" formControlName="currentAmount" placeholder="2500,00" />
+      </label>
+      <label class="field">
+        <span>Meta (R$)</span>
+        <input type="text" inputmode="decimal" formControlName="targetAmount" placeholder="5000,00" />
+      </label>
+      <label class="field">
+        <span>Rende % do CDI</span>
+        <input type="text" inputmode="decimal" formControlName="cdiPercentage" placeholder="100" />
+        <small>Ex.: 100 para caixinhas que rendem 100% do CDI. Em branco = não rende.</small>
+      </label>
+    }
+
+    @if (showCurrencyFields()) {
+      <label class="field">
+        <span>Quantidade (US$)</span>
+        <input type="text" inputmode="decimal" formControlName="quantityUsd" placeholder="1000,00" />
+      </label>
+      <label class="field">
+        <span>Cotação paga (R$/US$)</span>
+        <input type="text" inputmode="decimal" formControlName="purchaseQuote" placeholder="5,42" />
+      </label>
+    }
+  </div>
+
+  <footer class="actions">
+    <button type="submit" class="btn btn--primary" [disabled]="saving">
+      {{ saving ? 'Salvando...' : 'Salvar investimento' }}
+    </button>
+  </footer>
+</form>

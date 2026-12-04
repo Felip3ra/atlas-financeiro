@@ -1,0 +1,28 @@
+.totals {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0;
+
+  div {
+    text-align: right;
+  }
+
+  dt {
+    color: var(--text-subtle);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+a.btn {
+  text-decoration: none;
+}

@@ -1,0 +1,8 @@
+<div class="toast-container" aria-live="polite">
+  @for (toast of toastService.toasts(); track toast.id) {
+    <div class="toast" [class]="toast.type" [attr.role]="toast.type === 'error' ? 'alert' : 'status'">
+      <span>{{ toast.message }}</span>
+      <button type="button" aria-label="Fechar" (click)="toastService.dismiss(toast.id)">&times;</button>
+    </div>
+  }
+</div>

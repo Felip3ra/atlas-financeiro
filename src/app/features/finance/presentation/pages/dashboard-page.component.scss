@@ -1,0 +1,209 @@
+a.btn {
+  text-decoration: none;
+}
+
+.link {
+  color: var(--primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.top-grid {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 2fr);
+  gap: 1.25rem;
+}
+
+/* Card de destaque: patrimônio total */
+.hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.4rem;
+  border-radius: var(--radius-lg);
+  background: var(--hero-bg);
+  color: var(--hero-text);
+  box-shadow: var(--shadow-sm);
+}
+
+.hero__label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.hero__value {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 2.2rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.hero__split {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.22);
+
+  dt {
+    font-size: 0.75rem;
+    opacity: 0.8;
+  }
+
+  dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.95rem;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  gap: 1.25rem;
+  align-items: stretch;
+}
+
+.chart-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.chart-box {
+  position: relative;
+  flex: 1;
+  min-height: 260px;
+}
+
+.chart-hint {
+  margin-bottom: 0.75rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.85rem;
+}
+
+.chart-panel .panel__header {
+  flex-wrap: nowrap;
+}
+
+.chart-end {
+  flex-shrink: 0;
+  text-align: right;
+
+  span {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+  }
+
+  strong {
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.upcoming {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0;
+    border-bottom: 1px solid var(--border);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  small {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .amount {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+.upcoming__empty {
+  justify-content: center !important;
+  padding: 2rem 0 !important;
+  color: var(--text-muted);
+}
+
+.recurring-total {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+
+  small {
+    margin-left: 0.15rem;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+}
+
+.recurring-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.75rem;
+}
+
+.recurring-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface-2);
+
+  strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  small {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  span {
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 1150px) {
+  .top-grid,
+  .main-grid {
+    grid-template-columns: 1fr;
+  }
+}

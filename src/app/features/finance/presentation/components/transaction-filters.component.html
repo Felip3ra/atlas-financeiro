@@ -1,0 +1,35 @@
+<form [formGroup]="form" class="filters panel" (ngSubmit)="apply()">
+  <label class="field filters__search">
+    <span>Buscar</span>
+    <input type="search" formControlName="description" placeholder="Nome do lançamento" />
+  </label>
+
+  <label class="field">
+    <span>Categoria</span>
+    <select formControlName="category">
+      <option value="all">Todas</option>
+      @for (category of categories; track category) {
+        <option [value]="category">{{ category }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Tipo</span>
+    <select formControlName="type">
+      <option value="all">Todos</option>
+      <option value="income">Receitas</option>
+      <option value="expense">Despesas</option>
+    </select>
+  </label>
+
+  <label class="field">
+    <span>Mês</span>
+    <input type="month" formControlName="month" title="Deixe em branco para ver todos os meses" />
+  </label>
+
+  <div class="filters__actions">
+    <button type="button" class="btn btn--ghost" (click)="showAllMonths()">Todos os meses</button>
+    <button type="button" class="btn" (click)="reset()">Limpar</button>
+  </div>
+</form>

@@ -1,0 +1,5 @@
+# Repositório sempre com LF; o Git converte conforme o sistema no checkout.
+* text=auto
+*.sh text eol=lf
+*.ico binary
+*.png binary

@@ -1,0 +1,120 @@
+<section class="investment-grid">
+  @for (investment of investments; track investment.id) {
+    <article class="card">
+      <header class="card__header">
+        <span class="card__icon" [attr.data-type]="investment.investmentType">
+          <app-icon [name]="icon(investment)" [size]="18"></app-icon>
+        </span>
+        <div class="card__title">
+          <h3>{{ investment.name }}</h3>
+          <span>{{ typeLabels[investment.investmentType] }}{{ investment.yieldRate ? ' · ' + investment.yieldRate : '' }}</span>
+        </div>
+        @if (showActions) {
+          <div class="card__menu">
+            <button type="button" class="icon-btn" title="Editar" aria-label="Editar" (click)="edit(investment)">
+              <app-icon name="edit" [size]="16"></app-icon>
+            </button>
+            <button type="button" class="icon-btn icon-btn--danger" title="Excluir" aria-label="Excluir" (click)="remove(investment)">
+              <app-icon name="trash" [size]="16"></app-icon>
+            </button>
+          </div>
+        }
+      </header>
+
+      <div class="card__value">
+        <strong>{{ investment.estimatedAmount | currency }}</strong>
+        @if (isEstimated(investment)) {
+          <span class="estimate" [title]="'Último valor informado: ' + (investment.currentAmount | currency) + ' em ' + (investment.valuationDate | date: 'dd/MM/yyyy') + '. Estimativa bruta (antes do IR); só rende em dias úteis — fins de semana e feriados nacionais não contam.'">
+            estimado · base {{ investment.valuationDate | date: 'dd/MM' }}
+          </span>
+        }
+        @if (investment.investmentType !== 'COFRINHO' && gain(investment) !== 0) {
+          <span class="delta" [class.positive]="gain(investment) > 0" [class.negative]="gain(investment) < 0">
+            {{ gain(investment) > 0 ? '+' : '' }}{{ gain(investment) | currency }}
+            ({{ gainPercent(investment) | percent: '1.1-1' }})
+          </span>
+        }
+      </div>
+
+      <dl class="card__meta">
+        @switch (investment.investmentType) {
+          @case ('CDB') {
+            <div><dt>Aplicado</dt><dd>{{ investment.investedAmount | currency }}</dd></div>
+            @if (investment.monthlyYield !== null) {
+              <div><dt>Rende por mês</dt><dd class="positive">~{{ investment.monthlyYield | currency }}</dd></div>
+            }
+            <div><dt>Vencimento</dt><dd>{{ (investment.maturityDate | date: 'dd/MM/yyyy') ?? '—' }}</dd></div>
+          }
+          @case ('MOEDA_ESTRANGEIRA') {
+            <div><dt>Quantidade</dt><dd>US$ {{ investment.currencyQuantity | number: '1.2-2' }}</dd></div>
+            <div>
+              <dt>Cotação compra → atual</dt>
+              <dd>{{ investment.purchaseQuote | number: '1.2-4' }} → {{ currentQuote(investment) | number: '1.2-4' }}</dd>
+            </div>
+          }
+          @case ('COFRINHO') {
+            @if (investment.monthlyYield !== null) {
+              <div><dt>Rende por mês</dt><dd class="positive">~{{ investment.monthlyYield | currency }}</dd></div>
+            } @else if (investment.cdiPercentage && cdiMissing) {
+              <div><dt>Rendimento</dt><dd class="muted">Informe o CDI</dd></div>
+            }
+            @if (investment.goal; as goal) {
+              <div class="goal">
+                <div class="goal__row">
+                  <span>Meta {{ goal.targetAmount | currency }}</span>
+                  <strong>{{ investment.progressPercent | number: '1.0-0' }}%</strong>
+                </div>
+                <div class="goal__bar" role="progressbar" [attr.aria-valuenow]="investment.progressPercent" aria-valuemin="0" aria-valuemax="100">
+                  <div class="goal__fill" [style.width.%]="investment.progressPercent"></div>
+                </div>
+                <small>
+                  @if (investment.progressPercent >= 100) {
+                    Meta atingida 🎉
+                  } @else {
+                    Faltam {{ goal.targetAmount - investment.estimatedAmount | currency }}
+                    @if (investment.monthsToGoal !== null) {
+                      · só com rendimento, em ~{{ formatMonths(investment.monthsToGoal) }}
+                    }
+                  }
+                </small>
+              </div>
+            } @else {
+              <div><dt>Meta</dt><dd>Sem meta definida</dd></div>
+            }
+          }
+        }
+      </dl>
+
+      @if (showActions) {
+        <footer class="card__actions">
+          @switch (investment.investmentType) {
+            @case ('COFRINHO') {
+              <button type="button" class="btn btn--sm" (click)="deposit(investment, 1)">
+                <app-icon name="plus" [size]="14"></app-icon> Depositar
+              </button>
+              <button type="button" class="btn btn--sm btn--ghost" (click)="deposit(investment, -1)">Retirar</button>
+              <button type="button" class="icon-btn" title="Atualizar com o saldo do banco" aria-label="Atualizar com o saldo do banco" (click)="updateValue(investment)">
+                <app-icon name="refresh" [size]="15"></app-icon>
+              </button>
+            }
+            @case ('CDB') {
+              <button type="button" class="btn btn--sm" (click)="updateValue(investment)">
+                <app-icon name="refresh" [size]="14"></app-icon> Atualizar valor
+              </button>
+            }
+            @case ('MOEDA_ESTRANGEIRA') {
+              <button type="button" class="btn btn--sm" (click)="updateQuote(investment)">
+                <app-icon name="refresh" [size]="14"></app-icon> Atualizar cotação
+              </button>
+            }
+          }
+        </footer>
+      }
+    </article>
+  } @empty {
+    <div class="empty-state">
+      <app-icon name="coins" [size]="28"></app-icon>
+      <p>Nenhum investimento cadastrado ainda.</p>
+    </div>
+  }
+</section>

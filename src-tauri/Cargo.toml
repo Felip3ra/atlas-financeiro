@@ -1,0 +1,21 @@
+[package]
+name = "financas"
+version = "0.1.0"
+description = "Sistema desktop de finanças pessoais com Tauri, Rust e Angular"
+authors = ["Felip"]
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+chrono = { version = "0.4", features = ["serde"] }
+rust_decimal = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sqlx = { version = "0.8", features = ["runtime-tokio-rustls", "sqlite", "chrono", "rust_decimal"] }
+tauri = { version = "2", features = [] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+thiserror = "1"
+tracing = "0.1"
+tracing-subscriber = "0.3"

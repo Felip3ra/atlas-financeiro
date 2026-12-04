@@ -1,0 +1,30 @@
+@if (installment; as selectedInstallment) {
+  <form class="panel form-card" [formGroup]="form" (ngSubmit)="submit()">
+    <header class="panel__header">
+      <div>
+        <span class="eyebrow">Edição de parcela</span>
+        <h3>{{ selectedInstallment.description }} · parcela {{ selectedInstallment.installmentNumber }}/{{ selectedInstallment.totalInstallments }}</h3>
+        <p>As outras parcelas não mudam; o valor total do lançamento é recalculado pela soma.</p>
+      </div>
+    </header>
+
+    <div class="form-grid">
+      <label class="field">
+        <span>Valor da parcela (R$)</span>
+        <input type="number" formControlName="amount" min="0.01" step="0.01" />
+      </label>
+
+      <label class="field">
+        <span>Data de vencimento</span>
+        <input type="date" formControlName="dueDate" />
+      </label>
+    </div>
+
+    <footer class="form-actions">
+      <button type="button" class="btn btn--ghost" (click)="cancelEdit.emit()">Cancelar</button>
+      <button type="submit" class="btn btn--primary" [disabled]="saving || form.invalid">
+        {{ saving ? 'Salvando...' : 'Salvar parcela' }}
+      </button>
+    </footer>
+  </form>
+}

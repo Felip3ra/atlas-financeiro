@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Atlas Financeiro",
+  "version": "0.1.0",
+  "identifier": "com.felip.atlasfinanceiro",
+  "build": {
+    "beforeDevCommand": "npm run start -- --host 127.0.0.1 --port 1420",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist/financas/browser"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Atlas Financeiro",
+        "width": 1320,
+        "height": 860,
+        "minWidth": 960,
+        "minHeight": 640,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": false,
+    "targets": "all"
+  }
+}

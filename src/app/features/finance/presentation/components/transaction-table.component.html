@@ -1,0 +1,137 @@
+<div class="table-wrapper">
+  <table class="table">
+    <thead>
+      <tr>
+        <th>Descrição</th>
+        <th>Vencimento</th>
+        <th>Parcela</th>
+        <th>Status</th>
+        <th class="align-right">Valor</th>
+        @if (showActions) {
+          <th class="align-right"><span class="sr-only">Ações</span></th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @for (transaction of transactions; track transaction.installmentId) {
+        <tr>
+          <td>
+            <div class="description">
+              <span
+                class="type-dot"
+                [class.type-dot--income]="transaction.transactionType === 'income'"
+                [attr.title]="transaction.transactionType === 'income' ? 'Receita' : 'Despesa'"
+              >
+                <app-icon [name]="transaction.transactionType === 'income' ? 'arrowUp' : 'arrowDown'" [size]="14"></app-icon>
+              </span>
+              <div>
+                <strong>{{ transaction.description }}</strong>
+                <small>
+                  {{ transaction.category }}
+                  @if (transaction.cardId) {
+                    · Cartão {{ transaction.cardId }}
+                  }
+                  @if (transaction.totalInstallments > 1 && !transaction.recurringMonthly) {
+                    · Total {{ transaction.totalAmount | currency }}
+                  }
+                </small>
+              </div>
+            </div>
+          </td>
+          <td class="nowrap">{{ transaction.dueDate | date: 'dd/MM/yyyy' }}</td>
+          <td class="nowrap muted">
+            @if (transaction.recurringMonthly) {
+              <span class="recurring" title="Repete todo mês">
+                <app-icon name="repeat" [size]="13"></app-icon> Mensal
+              </span>
+            } @else {
+              {{ transaction.totalInstallments > 1 ? transaction.installmentNumber + '/' + transaction.totalInstallments : 'À vista' }}
+            }
+          </td>
+          <td>
+            @if (transaction.paymentStatus === 'PAGO') {
+              <span class="badge badge--success" [attr.title]="'Pago em ' + (transaction.paidAt | date: 'dd/MM/yyyy')">
+                {{ transaction.transactionType === 'income' ? 'Recebido' : 'Pago' }}
+              </span>
+            } @else if (transaction.dueDate < today) {
+              <span class="badge badge--danger">Atrasado</span>
+            } @else {
+              <span class="badge badge--warning">Pendente</span>
+            }
+          </td>
+          <td class="align-right amount" [class.positive]="transaction.transactionType === 'income'">
+            {{ transaction.transactionType === 'income' ? '+' : '−' }}{{ transaction.amount | currency }}
+          </td>
+          @if (showActions) {
+            <td class="align-right">
+              <div class="actions">
+                @if (transaction.paymentStatus === 'PENDENTE') {
+                  <button
+                    type="button"
+                    class="btn btn--sm"
+                    (click)="markPaid.emit(transaction.installmentId)"
+                  >
+                    <app-icon name="check" [size]="15"></app-icon>
+                    {{ transaction.transactionType === 'income' ? 'Recebi' : 'Paguei' }}
+                  </button>
+                } @else {
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    title="Desfazer pagamento"
+                    aria-label="Desfazer pagamento"
+                    (click)="revertPaid.emit(transaction.installmentId)"
+                  >
+                    <app-icon name="undo" [size]="16"></app-icon>
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="icon-btn"
+                  title="Editar esta parcela"
+                  aria-label="Editar esta parcela"
+                  (click)="editInstallment.emit(transaction)"
+                >
+                  <app-icon name="calendar" [size]="16"></app-icon>
+                </button>
+                <button
+                  type="button"
+                  class="icon-btn"
+                  title="Editar lançamento"
+                  aria-label="Editar lançamento"
+                  (click)="editParent.emit(transaction)"
+                >
+                  <app-icon name="edit" [size]="16"></app-icon>
+                </button>
+                @if (transaction.recurringMonthly) {
+                  <button
+                    type="button"
+                    class="icon-btn"
+                    title="Encerrar recorrência (mantém o histórico)"
+                    aria-label="Encerrar recorrência"
+                    (click)="stopRecurrence.emit(transaction)"
+                  >
+                    <app-icon name="x" [size]="16"></app-icon>
+                  </button>
+                }
+                <button
+                  type="button"
+                  class="icon-btn icon-btn--danger"
+                  title="Excluir lançamento"
+                  aria-label="Excluir lançamento"
+                  (click)="deleteParent.emit(transaction)"
+                >
+                  <app-icon name="trash" [size]="16"></app-icon>
+                </button>
+              </div>
+            </td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="showActions ? 6 : 5" class="empty">{{ emptyMessage }}</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,81 @@
+<section class="page">
+  <header class="page__header">
+    <div>
+      <span class="eyebrow">Lançamentos</span>
+      <h2>Transações</h2>
+      <p>Filtre, confirme pagamentos e edite lançamentos ou parcelas individuais.</p>
+    </div>
+    <div class="page__actions">
+      <a class="btn btn--primary" routerLink="/transactions/new">
+        <app-icon name="plus" [size]="16"></app-icon>
+        Novo lançamento
+      </a>
+    </div>
+  </header>
+
+  <app-transaction-filters
+    [filters]="finance.filters()"
+    [categories]="finance.categories()"
+    (filtersChange)="onFiltersChange($event)">
+  </app-transaction-filters>
+
+  @if (editingParent(); as selectedParent) {
+    <app-transaction-form
+      mode="edit"
+      [transaction]="selectedParent"
+      [saving]="finance.saving()"
+      (updateTransaction)="onSaveParent($event)"
+      (cancelEdit)="clearEditing()">
+    </app-transaction-form>
+  }
+
+  @if (editingInstallment(); as selectedInstallment) {
+    <app-installment-form
+      [installment]="selectedInstallment"
+      [saving]="finance.saving()"
+      (saveInstallment)="onSaveInstallment($event)"
+      (cancelEdit)="clearEditing()">
+    </app-installment-form>
+  }
+
+  @if (finance.error(); as error) {
+    <p class="status status--error">{{ error }}</p>
+  }
+
+  <section class="panel">
+    <header class="panel__header">
+      <div>
+        <h3>{{ totals().count }} lançamento(s)</h3>
+        <p>{{ totals().pending }} pendente(s) no período filtrado</p>
+      </div>
+      <dl class="totals">
+        <div>
+          <dt>Entradas</dt>
+          <dd class="positive">{{ totals().income | currency }}</dd>
+        </div>
+        <div>
+          <dt>Saídas</dt>
+          <dd class="negative">{{ totals().expense | currency }}</dd>
+        </div>
+        <div>
+          <dt>Saldo</dt>
+          <dd [class.positive]="totals().net > 0" [class.negative]="totals().net < 0">{{ totals().net | currency }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    @if (finance.loading()) {
+      <p class="status">Carregando lançamentos...</p>
+    } @else {
+      <app-transaction-table
+        [transactions]="finance.transactionRows()"
+        (markPaid)="onMarkPaid($event)"
+        (revertPaid)="onRevertPaid($event)"
+        (editParent)="onEditParent($event)"
+        (editInstallment)="onEditInstallment($event)"
+        (deleteParent)="onDeleteParent($event)"
+        (stopRecurrence)="onStopRecurrence($event)">
+      </app-transaction-table>
+    }
+  </section>
+</section>

@@ -1,0 +1,159 @@
+.investment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.card__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+
+.card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--primary-soft);
+  color: var(--primary);
+
+  &[data-type='COFRINHO'] {
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  &[data-type='MOEDA_ESTRANGEIRA'] {
+    background: var(--warning-soft);
+    color: var(--warning);
+  }
+}
+
+.card__title {
+  flex: 1;
+  min-width: 0;
+
+  h3 {
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.98rem;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+}
+
+.card__menu {
+  display: flex;
+  margin: -0.35rem -0.35rem 0 0;
+}
+
+.card__value {
+  strong {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  .estimate {
+    display: block;
+    color: var(--text-subtle);
+    font-size: 0.75rem;
+    cursor: help;
+  }
+
+  .delta {
+    font-size: 0.82rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.card__meta {
+  display: grid;
+  gap: 0.45rem;
+  margin: 0;
+
+  > div:not(.goal) {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.85rem;
+  }
+
+  dt {
+    color: var(--text-muted);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+}
+
+.goal {
+  display: grid;
+  gap: 0.4rem;
+
+  small {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+}
+
+.goal__row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+
+  span {
+    color: var(--text-muted);
+  }
+}
+
+.goal__bar {
+  overflow: hidden;
+  height: 8px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-hover);
+}
+
+.goal__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--success);
+  transition: width 0.4s ease;
+}
+
+.card__actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+}

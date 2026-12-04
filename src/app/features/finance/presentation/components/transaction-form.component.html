@@ -1,0 +1,178 @@
+<form class="panel form-card" [class.form-card--edit]="mode === 'edit'" [formGroup]="form" (ngSubmit)="submit()">
+  <header class="panel__header">
+    <div>
+      <h3>{{ createTitle }}</h3>
+      <p>{{ createDescription }}</p>
+    </div>
+
+    @if (mode === 'create') {
+      <div class="segmented" role="group" aria-label="Forma do lançamento">
+        @for (entryMode of createEntryModes; track entryMode.value) {
+          <button
+            type="button"
+            [class.active]="form.controls.createEntryMode.value === entryMode.value"
+            [attr.aria-pressed]="form.controls.createEntryMode.value === entryMode.value"
+            (click)="form.controls.createEntryMode.setValue(entryMode.value)"
+          >
+            {{ entryMode.label }}
+          </button>
+        }
+      </div>
+    }
+  </header>
+
+  @if (mode === 'create') {
+    <div class="presets" role="group" aria-label="Atalhos">
+      <span class="presets__label">Atalhos</span>
+      @for (preset of quickPresets; track preset.id) {
+        <button type="button" class="chip" [title]="preset.description" (click)="applyPreset(preset)">
+          {{ preset.label }}
+        </button>
+      }
+    </div>
+  }
+
+  <div class="type-toggle" role="group" aria-label="Tipo">
+    <button
+      type="button"
+      class="type-toggle__option type-toggle__option--expense"
+      [class.active]="!isIncome"
+      (click)="setType('expense')"
+    >
+      <app-icon name="arrowDown" [size]="16"></app-icon>
+      Despesa
+    </button>
+    <button
+      type="button"
+      class="type-toggle__option type-toggle__option--income"
+      [class.active]="isIncome"
+      (click)="setType('income')"
+    >
+      <app-icon name="arrowUp" [size]="16"></app-icon>
+      Receita
+    </button>
+  </div>
+
+  <div class="grid">
+    <label class="field grid__wide">
+      <span>Descrição</span>
+      <input
+        type="text"
+        formControlName="description"
+        [placeholder]="isCreateSingleMode ? 'Ex.: Salário de novembro, conta de luz' : 'Ex.: Notebook do estúdio'"
+      />
+      @if (form.controls.description.touched && form.controls.description.invalid) {
+        <small class="error">Informe uma descrição com pelo menos 3 letras.</small>
+      }
+    </label>
+
+    @if (mode === 'create') {
+      <label class="field">
+        <span>Valor total (R$)</span>
+        <input type="number" formControlName="totalAmount" min="0.01" step="0.01" inputmode="decimal" />
+        @if (form.controls.totalAmount.touched && form.controls.totalAmount.invalid) {
+          <small class="error">Informe um valor maior que zero.</small>
+        }
+      </label>
+    } @else {
+      @if (transaction?.recurringMonthly) {
+        <label class="field">
+          <span>Valor mensal (R$)</span>
+          <input type="number" formControlName="totalAmount" min="0.01" step="0.01" inputmode="decimal" />
+          <small>Vale do mês atual em diante; meses já pagos não mudam.</small>
+        </label>
+      } @else {
+        <div class="field">
+          <span>Valor total</span>
+          <strong class="readonly-value">{{ form.controls.totalAmount.value | currency }}</strong>
+          <small>Para mudar valores, edite as parcelas.</small>
+        </div>
+      }
+    }
+
+    <label class="field">
+      <span>{{ isCreateSingleMode ? 'Data' : 'Data da compra' }}</span>
+      <input type="date" formControlName="purchaseDate" />
+    </label>
+
+    <label class="field grid__wide">
+      <span>Categoria</span>
+      <input type="text" formControlName="category" placeholder="Ex.: Mercado, Moradia, Trabalho" list="category-suggestions" />
+      <datalist id="category-suggestions">
+        @for (category of quickCategories; track category) {
+          <option [value]="category"></option>
+        }
+      </datalist>
+      @if (mode === 'create') {
+        <div class="chips" role="group" aria-label="Categorias rápidas">
+          @for (category of quickCategories; track category) {
+            <button
+              type="button"
+              class="chip"
+              [class.chip--active]="form.controls.category.value === category"
+              (click)="applyCategory(category)"
+            >
+              {{ category }}
+            </button>
+          }
+        </div>
+      }
+    </label>
+
+    @if (mode === 'create' && !isCreateSingleMode) {
+      <label class="field">
+        <span>Número de parcelas</span>
+        <input type="number" formControlName="totalInstallments" min="1" step="1" />
+        @if (installmentPreview; as preview) {
+          <small>{{ form.controls.totalInstallments.value }}x de {{ preview | currency }}</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Primeiro vencimento</span>
+        <input type="date" formControlName="firstDueDate" />
+      </label>
+    }
+
+    @if (!isCreateSingleMode) {
+      <label class="field">
+        <span>Cartão (opcional)</span>
+        <input type="text" formControlName="cardId" placeholder="Ex.: Nubank, VISA final 1234" />
+      </label>
+    }
+  </div>
+
+  @if (isCreateSingleMode) {
+    <div class="options">
+      <label class="check">
+        <input type="checkbox" formControlName="alreadySettled" />
+        <span>
+          <strong>{{ isIncome ? 'Já recebi' : 'Já paguei' }}</strong>
+          <small>Entra direto no saldo atual (datas futuras ficam como pendentes).</small>
+        </span>
+      </label>
+      <label class="check">
+        <input type="checkbox" formControlName="recurringMonthly" />
+        <span>
+          <strong>Repetir todo mês</strong>
+          <small>Cada mês aparece em Transações para marcar como pago/recebido.</small>
+        </span>
+      </label>
+    </div>
+  }
+
+  <footer class="form-actions">
+    @if (mode === 'edit') {
+      <button type="button" class="btn btn--ghost" (click)="cancelEdit.emit()">Cancelar</button>
+    }
+    <button type="submit" class="btn btn--primary" [disabled]="saving">
+      {{
+        saving
+          ? 'Salvando...'
+          : mode === 'create'
+            ? (isCreateSingleMode ? 'Salvar lançamento' : 'Salvar compra parcelada')
+            : 'Salvar alterações'
+      }}
+    </button>
+  </footer>
+</form>
